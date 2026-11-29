@@ -199,6 +199,20 @@ in
           "Edit(**/id_ed25519)"
         ];
       };
+      # Entries are Bash permission rules, so a bare "gh" matches only "gh"
+      # without arguments. Matching runs after the RTK hook rewrite.
+      sandbox.excludedCommands =
+        lib.concatMap
+          (c: [
+            c
+            "rtk ${c}"
+          ])
+          [
+            "codex *"
+            "gh *"
+            "git push *"
+            "git -C * push *"
+          ];
       statusLine = {
         type = "command";
         command = "${pkgs.lib.getExe statuslineScript}";
