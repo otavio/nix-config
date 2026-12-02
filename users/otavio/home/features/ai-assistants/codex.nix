@@ -13,23 +13,7 @@ let
   configPath = "${config.home.homeDirectory}/.codex/config.toml";
   deployedMarker = "${config.xdg.stateHome}/nix-config/codex-config";
 
-  # Codex has no shell option and ignores $SHELL: it runs commands in the
-  # passwd login shell (zsh). nss_wrapper shows it a passwd entry with bash.
-  passwdFile = "\${XDG_RUNTIME_DIR:-/tmp}/codex-passwd";
-  codex = pkgs.symlinkJoin {
-    name = "codex-bash-${pkgs.codex.version}";
-    paths = [ pkgs.codex ];
-    nativeBuildInputs = [ pkgs.makeWrapper ];
-    postBuild = ''
-      wrapProgram $out/bin/codex \
-        --run '${pkgs.getent}/bin/getent passwd "$(${pkgs.coreutils}/bin/id -u)" \
-          | ${pkgs.gnused}/bin/sed "s#:[^:]*\$#:${lib.getExe pkgs.bashInteractive}#" \
-          > "${passwdFile}.$$" && ${pkgs.coreutils}/bin/mv -f "${passwdFile}.$$" "${passwdFile}"' \
-        --run 'export NSS_WRAPPER_PASSWD="${passwdFile}"' \
-        --set NSS_WRAPPER_GROUP /etc/group \
-        --prefix LD_PRELOAD : ${pkgs.nss_wrapper}/lib/libnss_wrapper.so
-    '';
-  };
+  codex = import ./codex-bash.nix { inherit lib pkgs; };
 
   configFile = (pkgs.formats.toml { }).generate "codex-config.toml" {
     model_reasoning_effort = "high";
