@@ -84,6 +84,8 @@ in
         # does not: it updates itself and shadows the Nix build on PATH.
         DISABLE_AUTOUPDATER = "1";
         DISABLE_INSTALLATION_CHECKS = "1";
+        # Run the Bash tool in bash, not the zsh login shell.
+        CLAUDE_CODE_SHELL = lib.getExe pkgs.bashInteractive;
       }
       // credentialGuard.mkAgentEnv "claude";
       model = "opus";
