@@ -32,6 +32,16 @@ let
   settings = {
     "$schema" = "https://opencode.ai/config.json";
     instructions = [ "${configDir}/USER.md" ];
+
+    # An "ask" here was never resolved under T3 Code, so runs stalled for hours
+    # on the first read of a dependency or scratch path.
+    permission.external_directory = {
+      "*" = "ask";
+      "/tmp/*" = "allow";
+      "/nix/store/*" = "allow";
+      "${config.home.homeDirectory}/go/pkg/mod/*" = "allow";
+      "${config.home.homeDirectory}/.cargo/registry/*" = "allow";
+    };
   };
 in
 {
