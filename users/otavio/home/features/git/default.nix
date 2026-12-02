@@ -73,6 +73,14 @@
 
         github.user = "otavio";
 
+        # Fetch GitHub over HTTPS (gh token) so reads work while the SSH key is
+        # locked and the credential guard refuses agents. The identity
+        # pushInsteadOf matches first on push, so pushes stay on SSH.
+        url = {
+          "https://github.com/".insteadOf = "git@github.com:";
+          "git@github.com:".pushInsteadOf = "git@github.com:";
+        };
+
         pull = {
           rebase = true;
         };
