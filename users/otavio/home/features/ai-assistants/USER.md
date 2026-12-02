@@ -12,7 +12,10 @@ Assume expert knowledge; skip the basics.
 - **GitHub CLI (`gh`):** `gh issue|pr create|edit|comment --attach <file>`
   uploads images and videos; see `--help` for syntax. If an upload fails
   on `create` or `edit`, the issue or PR is still written and `gh` exits
-  non-zero — check its state before you retry.
+  non-zero — check its state before you retry. When stdout is not a TTY,
+  `gh issue|pr view --comments` prints only the comments, so an item with
+  no comments gives empty output. To read it, use `--json
+  title,body,comments`.
 
 ## Conventions
 
