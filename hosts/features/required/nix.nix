@@ -46,8 +46,6 @@
     # improve desktop responsiveness when updating the system
     daemonCPUSchedPolicy = "idle";
 
-    optimise.automatic = true;
-
     gc = {
       automatic = true;
       dates = "weekly";
