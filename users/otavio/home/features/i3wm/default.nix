@@ -7,7 +7,7 @@
 let
   modifier = "Mod4";
 
-  copyq = "copyq";
+  copyq = lib.getExe config.services.copyq.package;
   terminal = "i3-sensible-terminal --class=term";
   menu = "i3-sensible-terminal -t 'fzf-menu' --class 'fzf-menu' -e ${fzf-menu}/bin/i3-fzf-menu";
 
@@ -421,10 +421,13 @@ in
     ];
     file.".xinitrc".source = ./xinitrc;
   };
-  services.screen-locker = {
-    enable = true;
-    inactiveInterval = 10;
-    lockCmd = "${lockScript}";
+  services = {
+    copyq.enable = true;
+    screen-locker = {
+      enable = true;
+      inactiveInterval = 10;
+      lockCmd = "${lockScript}";
+    };
   };
   dconf.settings = {
     "org/onboard".layout = "${pkgs.onboard}/share/onboard/layouts/Full Keyboard.onboard";
