@@ -34,11 +34,7 @@ in
       enableZshIntegration = true;
     };
     bat.enable = true;
-    fzf = {
-      enable = true;
-
-      tmux.enableShellIntegration = true;
-    };
+    fzf.enable = true;
     eza.enable = true;
     zsh = {
       enable = true;
