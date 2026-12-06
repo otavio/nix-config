@@ -103,7 +103,6 @@
       '';
     })
 
-    zoom-us
     slack
     telegram-desktop
   ];
