@@ -6,19 +6,13 @@
 }:
 let
   cryptsetup = "${pkgs.cryptsetup}/bin/cryptsetup";
-
-  nix-differ = pkgs.writeScriptBin "nix-differ" ''
-    nix run nixpkgs#nix-diff /run/current-system $(nix eval .#nixosConfigurations.$(hostname).config.system.build.toplevel --raw)
-  '';
 in
 {
   home = {
     packages = with pkgs; [
       tree
       fd
-      nix-differ
       zsh-completions
-      nettools # for ifconfig
       psmisc # for killall
     ];
     file."${config.programs.zsh.dotDir}/zfunc" = {
@@ -109,10 +103,6 @@ in
         export EDITOR="emacs -nw" # $EDITOR opens in terminal
         export VISUAL="emacs"     # $VISUAL opens in GUI mode
 
-        what-is-my-ip() {
-            echo "My IP: $(curl -s ifconfig.me)"
-        }
-
         keys-close() {
             echo Unloading GPG and SSH keys
             gpgconf --kill gpg-agent
@@ -130,61 +120,6 @@ in
             fi
             rmdir /tmp/otavio/keys /tmp/otavio 2>/dev/null
             echo done
-        }
-
-        transfer() {
-            # Easier change of service in use
-            host=https://temp.sh/upload
-
-            curl --version 2>&1 > /dev/null
-            if [ $? -ne 0 ]; then
-                echo "Could not find curl."
-                return 1
-            fi
-
-            # check arguments
-            if [ $# -eq 0 ]; then
-                echo "No arguments specified. Usage:\necho transfer /tmp/test.md\ncat /tmp/test.md | transfer test.md"
-                return 1
-            fi
-
-            # get temporarily filename, output is written to this file show progress can be showed
-            tmpfile=$( mktemp -t transferXXX )
-
-            # upload stdin or file
-            file=$1
-
-            if tty -s; then
-                basefile=$(basename "$file" | sed -e 's/[^a-zA-Z0-9._-]/-/g')
-
-                if [ ! -e $file ]; then
-                    echo "File $file doesn't exists."
-                    return 1
-                fi
-
-                if [ -d $file ]; then
-                    # zip directory and transfer
-                    tgzfile=$( mktemp -t transferXXX.tgz )
-                    cd $(dirname $file) && tar czf $tgzfile $(basename $file)
-                    curl --progress-bar -F "file=@$tgzfile" "$host" >> $tmpfile
-                    rm -f $tgzfile
-                else
-                    # transfer file
-                    curl --progress-bar -F "file=@$file" "$host" >> $tmpfile
-                fi
-            else
-                # transfer pipe
-                tmp=$( mktemp -t )
-                dd of=$tmp 2> /dev/null
-                curl --progress-bar -F "file=@$tmp" "$host" >> $tmpfile
-            fi
-
-            # cat output link
-            cat $tmpfile
-            echo
-
-            # cleanup
-            rm -f $tmpfile
         }
 
         [ -d "$HOME/.cargo/bin" ] && export PATH="$HOME/.cargo/bin:$PATH"
