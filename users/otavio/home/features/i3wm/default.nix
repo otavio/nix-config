@@ -260,13 +260,6 @@ in
 
           {
             criteria = {
-              class = "xwaylandvideobridge";
-            };
-            command = "opacity 0.0, floating enable";
-          }
-
-          {
-            criteria = {
               class = "InputOutput";
             };
             command = "floating enable, sticky enable, border none";
