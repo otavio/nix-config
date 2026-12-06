@@ -318,11 +318,6 @@ separator_color = "#d3d0c8"
 #    urgency = normal
 #
 
-[skype]
-        appname = Skype
-        summary = "*"
-        script = ~/.config/dunst/skype
-
 [slack]
         appname = Slack
         summary = "*"
