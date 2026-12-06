@@ -253,7 +253,7 @@ in
 
           {
             criteria = {
-              title = ".*CopyQ";
+              class = "^copyq$";
             };
             command = "floating enable, sticky enable, floating enable, focus";
           }
