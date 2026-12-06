@@ -204,8 +204,6 @@ in
         autoload -U +X bashcompinit && bashcompinit
         source ${pkgs.bitbake-completion}/share/bitbake-completion/bitbake_completion
         fpath+=${config.programs.zsh.dotDir}/zfunc
-
-        [[ -z $DISPLAY ]] && [[ $(tty) = /dev/tty1 ]] && exec startx
       '';
 
       shellAliases = {
