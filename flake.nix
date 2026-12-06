@@ -22,11 +22,6 @@
       };
     };
 
-    nix-github-actions = {
-      url = "github:nix-community/nix-github-actions";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -104,10 +99,6 @@
             hostName = "unknown";
           };
           modules = [ ./users/otavio/home/generic.nix ];
-        };
-
-        githubActions = inputs.nix-github-actions.lib.mkGithubMatrix {
-          checks = { inherit (self.checks) x86_64-linux; };
         };
       };
 
