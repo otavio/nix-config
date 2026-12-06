@@ -1,8 +1,7 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   security.rtkit.enable = true;
-  environment.systemPackages = [ config.services.pipewire.package.jack ];
   services = {
     pulseaudio.enable = false;
     pipewire = {
