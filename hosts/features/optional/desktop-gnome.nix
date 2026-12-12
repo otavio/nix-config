@@ -6,7 +6,7 @@
 }:
 
 let
-  cinnamon = config.services.xserver.desktopManager.cinnamon;
+  cinnamon = config.services.desktopManager.cinnamon;
 
   cinnamonGSettingsOverrides = pkgs.cinnamon-gsettings-overrides.override {
     inherit (cinnamon) extraGSettingsOverridePackages extraGSettingsOverrides;

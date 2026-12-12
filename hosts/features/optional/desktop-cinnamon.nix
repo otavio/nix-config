@@ -15,9 +15,8 @@
         slick.enable = true;
         pantheon.enable = false;
       };
-
-      desktopManager.cinnamon.enable = true;
     };
+    desktopManager.cinnamon.enable = true;
     avahi = {
       enable = true;
 
