@@ -45,6 +45,16 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    zoomies = {
+      url = "github:OSSystems/zoomies";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        pedantix.follows = "pedantix";
+        red-tape.follows = "red-tape";
+        treefmt-nix.follows = "treefmt-nix";
+      };
+    };
+
     herdr-plugin-hunk = {
       url = "github:edmundmiller/herdr-plugin-hunk";
       flake = false;
