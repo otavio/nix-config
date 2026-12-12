@@ -474,11 +474,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796733282,
-        "narHash": "sha256-s7Nj8JEcq5NtciyC3kM0XATb1t/j4q+FjiuZaHboIL4=",
+        "lastModified": 1797089098,
+        "narHash": "sha256-DD2hKbA2Q8aeame9wvCAN+mJP5filJDTR46g/LOApRg=",
         "owner": "OSSystems",
         "repo": "t3code-nix",
-        "rev": "972f03c82f48d9f880bb725504502bbb42f3b11e",
+        "rev": "f3d9e5ca47182185887a8e16c19f6377c313a496",
         "type": "github"
       },
       "original": {
