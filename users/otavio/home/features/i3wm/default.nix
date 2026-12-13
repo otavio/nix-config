@@ -224,7 +224,7 @@ in
 
           "Control+Alt+h" = "exec ${copyq} toggle";
 
-          "Mod1+Prior" = "exec whisrs toggle";
+          "${modifier}+Prior" = "exec whisrs toggle";
 
           "Control+Shift+space" = "exec ${dunstCloseNotification}";
         };
