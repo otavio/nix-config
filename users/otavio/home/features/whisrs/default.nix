@@ -126,6 +126,8 @@ in
         llm_post_process = true;
         llm_instruction = cleanupInstruction;
       };
+      # Sends a tenth of the WAV bytes, so a slow uplink delays less.
+      audio.upload_format = "opus";
       replacements."yocto project" = "Yocto Project";
       # whisrs sends temperature 0.3, which gpt-6-* models reject.
       llm.model = "gpt-5.4";
