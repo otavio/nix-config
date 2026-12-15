@@ -53,6 +53,14 @@
         "--exclude='.direnv'"
         "--exclude='target'"
         "--exclude='build*/**/tmp'"
+        "--exclude='node_modules'"
+        "--exclude='/home/otavio/.cache'"
+        "--exclude='/home/otavio/.local/share/docker'"
+        "--exclude='/home/otavio/Downloads/yocto-downloads'"
+        "--exclude='/home/otavio/Downloads/sstate-cache'"
+        "--exclude='/home/otavio/src/oe/**/downloads'"
+        "--exclude='/home/otavio/src/oe/**/sstate-cache'"
+        "--exclude='/home/otavio/VMs'"
       ];
     };
     deployment.allowLocalDeployment = true;
