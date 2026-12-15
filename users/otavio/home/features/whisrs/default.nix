@@ -57,6 +57,7 @@ let
     "Anthropic"
     "Claude"
     "Codex"
+    "T3 Code"
     "sub-agent"
     "tool call"
     "MCP"
@@ -72,6 +73,7 @@ let
     "hunk"
     "upstream"
     "fork"
+    "dispatch"
     # embedded Linux / Yocto
     "Yocto"
     "Yocto Project"
