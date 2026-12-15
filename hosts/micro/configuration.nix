@@ -44,6 +44,8 @@
       ./whisrs.nix
       ./wireguard.nix
     ];
+  networking.enableIPv6 = false;
+
   my = {
     backup = {
       user = "otavio";
