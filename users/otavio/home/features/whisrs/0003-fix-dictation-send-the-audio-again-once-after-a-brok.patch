@@ -1,0 +1,142 @@
+From 4b9464424e70404237b4f596d0dbd705f799f32f Mon Sep 17 00:00:00 2001
+From: Otavio Salvador <otavio@ossystems.tech>
+Date: Tue, 15 Dec 2026 13:43:14 -0300
+Subject: [PATCH 3/3] fix(dictation): send the audio again once after a broken
+ connection
+
+A batch dictation waited out rate limits only. When the connection
+broke, the dictation failed, typed nothing and saved the audio for
+whisrs transcribe-recovery, even though a new connection often gets
+through at once: in one user's log, a dictation failed with "Connection
+reset by peer" and the next one, seconds later, finished in 3.1 s.
+
+After a transport error, send the same audio once more, at once, on a
+new connection. If that fails too, the audio is saved as before. With a
+stalled connection now closed after 10 s, the retry starts while the
+user still waits at the keyboard.
+---
+ docs/configuration.md      |  4 ++--
+ src/daemon/pipeline.rs     | 45 ++++++++++++++++++++++++++++----------
+ src/transcription/retry.rs |  2 +-
+ 3 files changed, 36 insertions(+), 15 deletions(-)
+
+diff --git a/docs/configuration.md b/docs/configuration.md
+index 913cb2d..0a78cd0 100644
+--- a/docs/configuration.md
++++ b/docs/configuration.md
+@@ -59,8 +59,8 @@ They differ in:
+   `groq`, `deepgram` and `asr-sidecar` (only if your server reads Ogg). Recordings keep
+   their own format. `whisrsd` warns at startup when it does nothing: on another backend,
+   or in a build without `opus`.
+-- **Rate limits.** Batch dictation waits out a rate limit for up to a minute, then saves the
+-  audio for `whisrs transcribe-recovery`.
++- **Rate limits.** Batch dictation waits out a rate limit for up to a minute, and resends once
++  when the connection breaks, then saves the audio for `whisrs transcribe-recovery`.
+ - **local-whisper with `segmentation = "none"`** types nothing until you stop, then waits
+   for the whole dictation to decode (a few seconds per minute of speech on a GPU, longer on
+   a CPU). Command mode and `[[llm_commands]]` always take this batch path.
+diff --git a/src/daemon/pipeline.rs b/src/daemon/pipeline.rs
+index 4a261a0..1740c41 100644
+--- a/src/daemon/pipeline.rs
++++ b/src/daemon/pipeline.rs
+@@ -41,7 +41,9 @@ use whisrs::history::HistoryEntry;
+ use whisrs::llm;
+ use whisrs::replacements::Replacer;
+ use whisrs::state::Action;
+-use whisrs::transcription::retry::{retry_rate_limits_only, DICTATION_RATE_LIMIT_BUDGET};
++use whisrs::transcription::retry::{
++    is_transport_error, retry_rate_limits_only, DICTATION_RATE_LIMIT_BUDGET,
++};
+ use whisrs::transcription::{
+     http_status, needs_space_between, transcription_prompt, StreamText, TranscriptionBackend,
+     TranscriptionConfig,
+@@ -811,8 +813,9 @@ pub(crate) struct BatchOptions<'a> {
+     /// the file is removed only once the backend answered.
+     pub(crate) speech_gate: bool,
+     /// Wait out a rate limit (429, 503) for up to
+-    /// [`DICTATION_RATE_LIMIT_BUDGET`] before failing. Dictation only: its
+-    /// audio is saved for recovery anyway, and the user is waiting for it.
++    /// [`DICTATION_RATE_LIMIT_BUDGET`] before failing, and send the audio
++    /// once more after a broken connection. Dictation only: its audio is
++    /// saved for recovery anyway, and the user is waiting for it.
+     pub(crate) wait_out_rate_limits: bool,
+     /// Which flow is asking; picks the notification/log wording.
+     pub(crate) origin: BatchOrigin<'a>,
+@@ -1025,12 +1028,22 @@ pub(crate) async fn transcribe_batch_audio(
+ 
+     let config = batch_transcription_config(&context.config, language, opts.use_prompt);
+ 
+-    // A failed dictation keeps its audio for `whisrs transcribe-recovery`, so a
+-    // rate limit is the only failure worth waiting out with the user at the
+-    // keyboard.
++    // A failed dictation keeps its audio for `whisrs transcribe-recovery`, so
++    // with the user at the keyboard only a rate limit is waited out. A broken
++    // connection is sent again once, at once: a new connection often gets
++    // through where the stalled one did not.
+     let transcribe = || context.transcription_backend.transcribe(&wav_data, &config);
+     let result = if opts.wait_out_rate_limits {
+-        retry_rate_limits_only(DICTATION_RATE_LIMIT_BUDGET, transcribe).await
++        match retry_rate_limits_only(DICTATION_RATE_LIMIT_BUDGET, transcribe).await {
++            Err(e) if is_transport_error(&e) => {
++                info!(
++                    "transcription lost the connection ({}); sending again",
++                    e.root_cause()
++                );
++                retry_rate_limits_only(DICTATION_RATE_LIMIT_BUDGET, transcribe).await
++            }
++            result => result,
++        }
+     } else {
+         transcribe().await
+     };
+@@ -2828,12 +2841,13 @@ pub(crate) mod tests {
+             .collect()
+     }
+ 
+-    /// A dictation waits out a rate limit and sends the same audio again; any
+-    /// other error, or a rate limit asking to wait past the budget, ends it at
+-    /// once with the audio saved. The stub answers once its one failure is
+-    /// spent, so a transcript means a second call and an error means one.
++    /// A dictation waits out a rate limit, or meets a broken connection, and
++    /// sends the same audio again; any other error, or a rate limit asking to
++    /// wait past the budget, ends it at once with the audio saved. The stub
++    /// answers once its one failure is spent, so a transcript means a second
++    /// call and an error means one.
+     #[tokio::test(start_paused = true)]
+-    async fn dictation_waits_out_only_a_rate_limit() {
++    async fn dictation_sends_again_after_a_rate_limit_or_a_broken_connection() {
+         let failure = |status, retry_after| -> anyhow::Error {
+             whisrs::transcription::RetryableHttpError {
+                 status,
+@@ -2842,8 +2856,15 @@ pub(crate) mod tests {
+             }
+             .into()
+         };
++        let refused = {
++            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
++            let url = format!("http://{}", listener.local_addr().unwrap());
++            drop(listener);
++            anyhow::Error::from(reqwest::Client::new().get(url).send().await.unwrap_err())
++        };
+         for (name, first, want) in [
+             ("a rate limit", failure(429, 0), Ok("sent again")),
++            ("a broken connection", refused, Ok("sent again")),
+             ("a server error", failure(502, 0), Err("API error (502)")),
+             (
+                 "a rate limit past the budget",
+diff --git a/src/transcription/retry.rs b/src/transcription/retry.rs
+index 71f5253..2c65cc2 100644
+--- a/src/transcription/retry.rs
++++ b/src/transcription/retry.rs
+@@ -1,7 +1,7 @@
+ //! Waiting out rate limits (HTTP 429/503) and riding out server errors
+ //! (500, 502, 504, Cloudflare's 520 to 524) and network failures for long
+ //! jobs such as recordings. Batch dictation waits out rate limits only
+-//! ([`retry_rate_limits_only`]).
++//! ([`retry_rate_limits_only`]), and sends once more after a transport error.
+ //!
+ //! One retry layer per request: [`retry_rate_limited`] retries an operation
+ //! that fails with a [`RetryableHttpError`] or a transport error
+-- 
+2.56.1
+

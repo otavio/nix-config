@@ -104,7 +104,29 @@ in
 
   services.whisrs = {
     enable = true;
-    package = pkgs.whisrs;
+    # Upstream main for the LLM temperature retry (y0sif/whisrs#293), plus
+    # the stalled-upload retry (#296). Go back to pkgs.whisrs when a release
+    # carries them.
+    package = pkgs.whisrs.overrideAttrs (old: rec {
+      version = "0.2.4-unstable-2026-12-14";
+      src = pkgs.fetchFromGitHub {
+        owner = "y0sif";
+        repo = "whisrs";
+        rev = "5409d0fd519e28cf0838fcd7695e3b419ef2dab3";
+        hash = "sha256-TaH0PQSGmSoRYz3JkFFPkTOz3TJozkmbFgGfe3iXXmY=";
+      };
+      cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
+        inherit src;
+        hash = "sha256-7U73Tv7j4ikvOE7WoKLFu1JIYPL4D4CyRY6QAjCQycM=";
+      };
+      # Cargo.toml on main still says 0.2.4.
+      doInstallCheck = false;
+      patches = (old.patches or [ ]) ++ [
+        ./0001-refactor-transcription-build-the-cloud-backends-HTTP.patch
+        ./0002-fix-transcription-close-a-stalled-cloud-connection-a.patch
+        ./0003-fix-dictation-send-the-audio-again-once-after-a-brok.patch
+      ];
+    });
     openai.apiKeyFile = "/run/secrets/openai_api_key";
 
     xkb = {
