@@ -9,11 +9,18 @@
       DNSSEC = "no";
       DNSOverTLS = "opportunistic";
       Domains = [ "~." ];
+      # resolved reads FallbackDNS only when no DNS server is configured, so
+      # the backup goes at the end of DNS: resolved moves to it when Cloudflare
+      # fails.
       DNS = [
         "1.1.1.1#cloudflare-dns.com"
         "1.0.0.1#cloudflare-dns.com"
         "2606:4700:4700::1111#cloudflare-dns.com"
         "2606:4700:4700::1001#cloudflare-dns.com"
+        "9.9.9.9#dns.quad9.net"
+        "149.112.112.112#dns.quad9.net"
+        "2620:fe::fe#dns.quad9.net"
+        "2620:fe::9#dns.quad9.net"
       ];
       FallbackDNS = [
         "1.1.1.1"
