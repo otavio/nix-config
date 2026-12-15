@@ -105,8 +105,8 @@ in
   services.whisrs = {
     enable = true;
     # Upstream main for the LLM temperature retry (y0sif/whisrs#293), plus
-    # the stalled-upload retry (#296). Go back to pkgs.whisrs when a release
-    # carries them.
+    # the stalled-upload retry (#296) and [llm] reasoning_effort (#297). Go
+    # back to pkgs.whisrs when a release carries them.
     package = pkgs.whisrs.overrideAttrs (old: rec {
       version = "0.2.4-unstable-2026-12-14";
       src = pkgs.fetchFromGitHub {
@@ -125,6 +125,7 @@ in
         ./0001-refactor-transcription-build-the-cloud-backends-HTTP.patch
         ./0002-fix-transcription-close-a-stalled-cloud-connection-a.patch
         ./0003-fix-dictation-send-the-audio-again-once-after-a-brok.patch
+        ./0004-feat-llm-add-llm-reasoning_effort.patch
       ];
     });
     openai.apiKeyFile = "/run/secrets/openai_api_key";
@@ -151,8 +152,10 @@ in
       # Sends a tenth of the WAV bytes, so a slow uplink delays less.
       audio.upload_format = "opus";
       replacements."yocto project" = "Yocto Project";
-      # whisrs sends temperature 0.3, which gpt-6-* models reject.
-      llm.model = "gpt-5.4";
+      llm = {
+        model = "gpt-6-luna";
+        reasoning_effort = "none";
+      };
       openai.model = "gpt-4o-mini-transcribe-2025-12-15";
     };
   };
