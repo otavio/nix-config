@@ -1,0 +1,199 @@
+From 6be07309b10eb4f671eee8fe273ba233c05cbfd6 Mon Sep 17 00:00:00 2001
+From: Otavio Salvador <otavio@ossystems.tech>
+Date: Tue, 15 Dec 2026 14:13:46 -0300
+Subject: [PATCH] feat(llm): add [llm] reasoning_effort
+
+OpenAI's reasoning models think before they answer, at the effort they
+default to, which makes the post-processing pass of a dictation slow:
+gpt-6.1-terra took 3.1 to 3.5 s to clean a 25- to 40-character
+transcript, where gpt-5.4 took 1.5 s.
+
+Add an optional reasoning_effort, sent with each chat request when set.
+Unset, the request is as before, so other providers and models are not
+affected.
+---
+ docs/config-reference.md |  1 +
+ src/cli/tui/schema.rs    | 12 ++++++++++++
+ src/config/catalog.rs    | 10 ++++++++++
+ src/llm.rs               | 38 ++++++++++++++++++++++++++++----------
+ 4 files changed, 51 insertions(+), 10 deletions(-)
+
+diff --git a/docs/config-reference.md b/docs/config-reference.md
+index c6a966a..4f19e07 100644
+--- a/docs/config-reference.md
++++ b/docs/config-reference.md
+@@ -207,6 +207,7 @@ Guide: [LLM commands](configuration.md#llm-commands).
+ | `api_key` | API key | unset | your key | API key for the LLM provider: command mode, LLM commands, post-processing, recording summaries and speaker names. Unset, WHISRS_OPENAI_API_KEY is used, else WHISRS_GROQ_API_KEY. A local server that needs no key still needs a placeholder here. |
+ | `model` | string | `gpt-4o-mini` | the provider's chat models | The chat model. Suggested for the OpenAI, Groq, OpenRouter, Gemini and Ollama URLs; any other name can be typed. |
+ | `api_url` | string | `https://api.openai.com/v1/chat/completions` | `https://api.openai.com/v1/chat/completions`, `https://api.groq.com/openai/v1/chat/completions`, `https://openrouter.ai/api/v1/chat/completions`, `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`, `http://localhost:11434/v1/chat/completions`, or another URL | The chat completions endpoint. |
++| `reasoning_effort` | string | unset (the model's default) | `none`, `minimal`, `low`, `medium`, `high`, or any other | How much a reasoning model thinks before it answers. Lower is faster. Sent as reasoning_effort; a model without the parameter refuses the request. |
+ 
+ ## [[llm_commands]]
+ 
+diff --git a/src/cli/tui/schema.rs b/src/cli/tui/schema.rs
+index d9bfb08..979ad25 100644
+--- a/src/cli/tui/schema.rs
++++ b/src/cli/tui/schema.rs
+@@ -1042,6 +1042,17 @@ const LLM: &[Field] = &[
+         },
+         "The chat completions endpoint.",
+     ),
++    field(
++        "llm.reasoning_effort",
++        "reasoning_effort",
++        Kind::Suggest {
++            unset: Some("the model's default"),
++            check: None,
++            from: Source::List(catalog::LLM_REASONING_EFFORTS),
++        },
++        "How much a reasoning model thinks before it answers. Lower is faster. Sent as \
++         reasoning_effort; a model without the parameter refuses the request.",
++    ),
+     field(
+         "general.llm_post_process",
+         "post-process",
+@@ -1561,6 +1572,7 @@ mod tests {
+                 api_key: "k".into(),
+                 model: "m".into(),
+                 api_url: "u".into(),
++                reasoning_effort: some("low"),
+             }),
+             tts: Some(TtsConfig {
+                 enabled: true,
+diff --git a/src/config/catalog.rs b/src/config/catalog.rs
+index 4d10c83..f9247d1 100644
+--- a/src/config/catalog.rs
++++ b/src/config/catalog.rs
+@@ -795,6 +795,16 @@ pub fn tts_voices(backend: &str, url: Option<&str>, model: Option<&str>) -> &'st
+ // LLM
+ // ---------------------------------------------------------------------------
+ 
++/// `[llm] reasoning_effort`: OpenAI's values. Which ones a model takes
++/// depends on the model.
++pub const LLM_REASONING_EFFORTS: &[Entry] = &[
++    ("none", "no reasoning"),
++    ("minimal", "the least reasoning"),
++    ("low", "fast"),
++    ("medium", "balanced"),
++    ("high", "the most reasoning, slowest"),
++];
++
+ /// `[llm] api_url`: chat completions endpoints that work.
+ ///
+ /// Sources: https://developers.openai.com/api/reference/resources/chat,
+diff --git a/src/llm.rs b/src/llm.rs
+index 949280e..55c8d1f 100644
+--- a/src/llm.rs
++++ b/src/llm.rs
+@@ -46,6 +46,10 @@ pub struct LlmConfig {
+     /// API base URL. Defaults to OpenAI. Set to Groq or other provider URL.
+     #[serde(default = "default_llm_url")]
+     pub api_url: String,
++    /// `reasoning_effort` of each chat request. `None` leaves it out, so the
++    /// model uses its default.
++    #[serde(default)]
++    pub reasoning_effort: Option<String>,
+ }
+ 
+ impl Default for LlmConfig {
+@@ -54,6 +58,7 @@ impl Default for LlmConfig {
+             api_key: String::new(),
+             model: default_llm_model(),
+             api_url: default_llm_url(),
++            reasoning_effort: None,
+         }
+     }
+ }
+@@ -103,6 +108,8 @@ struct ChatRequest {
+     messages: Vec<ChatMessage>,
+     #[serde(skip_serializing_if = "Option::is_none")]
+     temperature: Option<f32>,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    reasoning_effort: Option<String>,
+ }
+ 
+ /// One message of a chat request ([`chat`]).
+@@ -512,6 +519,7 @@ async fn chat_with_key(
+         model: config.model.clone(),
+         messages,
+         temperature: (!refused).then_some(0.3),
++        reasoning_effort: config.reasoning_effort.clone(),
+     };
+ 
+     let client = reqwest::Client::new();
+@@ -605,11 +613,13 @@ mod tests {
+             api_key: "local-key".into(),
+             model: "local-model".into(),
+             api_url: url,
++            reasoning_effort: None,
+         }
+     }
+ 
+     /// `chat` posts the messages as given and returns the reply untouched:
+-    /// a fenced answer keeps its fence for the caller to read.
++    /// a fenced answer keeps its fence for the caller to read. A set
++    /// `reasoning_effort` goes with them.
+     #[tokio::test]
+     async fn chat_returns_the_reply_as_it_arrived() {
+         use crate::transcription::test_server::serve_once;
+@@ -622,8 +632,12 @@ mod tests {
+             listener,
+             r#"{"choices":[{"message":{"role":"assistant","content":"```json\n{\"S1\": null}\n```"}}]}"#,
+         ));
++        let config = LlmConfig {
++            reasoning_effort: Some("low".into()),
++            ..local(url)
++        };
+         let reply = chat(
+-            &local(url),
++            &config,
+             vec![
+                 ChatMessage::system("sys"),
+                 ChatMessage::user("hello".into()),
+@@ -639,6 +653,7 @@ mod tests {
+         assert_eq!(body["model"], "local-model");
+         assert_eq!(body["messages"][0]["role"], "system");
+         assert_eq!(body["messages"][1]["content"], "hello");
++        assert_eq!(body["reasoning_effort"], "low");
+     }
+ 
+     /// An answer that is not a chat completion, and an error answer, leave
+@@ -675,7 +690,8 @@ mod tests {
+         server.await.unwrap();
+     }
+ 
+-    /// Any other 400 is an error, sent once.
++    /// Any other 400 is an error, sent once. An unset `reasoning_effort`
++    /// stays off the wire.
+     #[tokio::test]
+     async fn a_refused_temperature_is_dropped_for_that_endpoint() {
+         use crate::transcription::test_server::serve_responses;
+@@ -702,16 +718,18 @@ mod tests {
+         assert_eq!(send(&refusing).await.unwrap(), "done");
+         let err = send(&other).await.unwrap_err();
+         assert_eq!(crate::transcription::http_status(&err), Some(400));
+-        let temperatures: Vec<Option<serde_json::Value>> = server
++        let bodies: Vec<serde_json::Value> = server
+             .await
+             .unwrap()
+             .iter()
+-            .map(|request| {
+-                serde_json::from_slice::<serde_json::Value>(&request.body)
+-                    .unwrap()
+-                    .get("temperature")
+-                    .cloned()
+-            })
++            .map(|request| serde_json::from_slice(&request.body).unwrap())
++            .collect();
++        assert!(bodies
++            .iter()
++            .all(|body| body.get("reasoning_effort").is_none()));
++        let temperatures: Vec<Option<serde_json::Value>> = bodies
++            .iter()
++            .map(|body| body.get("temperature").cloned())
+             .collect();
+         let sent = Some(serde_json::json!(0.3));
+         assert_eq!(temperatures, [sent.clone(), None, None, sent]);
+-- 
+2.56.1
+
