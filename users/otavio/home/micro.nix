@@ -27,7 +27,7 @@
       # GPU reset never recovers. VCE only encodes H.264, so in practice only
       # Teams calls hit it; encode in software and keep VA-API for decode.
       commandLineArgs = [
-        "--enable-features=AcceleratedVideoDecodeLinuxGL,Vulkan"
+        "--enable-features=AcceleratedVideoDecodeLinuxGL"
         "--disable-features=UseChromeOSDirectVideoDecoder"
         "--enable-unsafe-webgpu"
         "--disable-accelerated-video-encode"
