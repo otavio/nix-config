@@ -158,7 +158,7 @@ in
         model = "gpt-6-luna";
         reasoning_effort = "none";
       };
-      openai.model = "gpt-4o-mini-transcribe-2025-12-15";
+      openai.model = "gpt-transcribe";
     };
   };
 }
