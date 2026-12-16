@@ -1,5 +1,7 @@
 {
   inputs,
+  lib,
+  pkgs,
   flake,
   hostName,
   ...
@@ -11,6 +13,11 @@
 
   home-manager = {
     useUserPackages = true;
+    sharedModules = [
+      {
+        programs.chromium.package = lib.mkDefault (pkgs.chromium.override { enableWideVine = true; });
+      }
+    ];
     extraSpecialArgs = {
       inherit flake hostName inputs;
       graphical = true;

@@ -18,10 +18,10 @@
     stateVersion = lib.mkDefault "26.11";
   };
 
+  programs.chromium.enable = true;
   services.flameshot.enable = true;
 
   home.packages = with pkgs; [
-    chromium
     libreoffice
     system-config-printer
     simple-scan
