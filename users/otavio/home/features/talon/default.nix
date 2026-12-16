@@ -16,8 +16,6 @@ in
         # These are from my fidgetingbits-talon repo, so need to be global
         pkgs.just
 
-        # FIXME: Double check these are actually needed anymore?
-        (pkgs.python312.withPackages (p: (lib.attrValues { inherit (p) beautifulsoup4 lxml requests; })))
         (lib.optional pkgs.stdenv.hostPlatform.isLinux [
           pkgs.xsel
           pkgs.xdg-utils

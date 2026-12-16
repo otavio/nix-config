@@ -59,8 +59,8 @@ let
   ];
 
   # herdr runs each action's manifest `command` verbatim, so a bare `python3`
-  # would have to sit on PATH and would collide with other python envs (e.g.
-  # talon's python312) in the home-manager profile.
+  # would have to sit on PATH and would collide with other python envs in the
+  # home-manager profile.
   patch =
     src:
     pkgs.runCommand "${src.name or "herdr-plugin"}-patched" { } ''
