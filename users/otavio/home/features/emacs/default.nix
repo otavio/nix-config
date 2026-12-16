@@ -3,13 +3,8 @@ let
   emacsWithPackages = pkgs.emacsWithPackagesFromUsePackage {
     config = ./settings.org;
 
-    # `use-package-always-ensure` to `t` in your config.
     alwaysEnsure = true;
 
-    # For Org mode babel files, by default only code blocks with
-    # `:tangle yes` are considered. Setting `alwaysTangle` to `true`
-    # will include all code blocks missing the `:tangle` argument,
-    # defaulting it to `yes`.
     alwaysTangle = true;
 
     extraEmacsPackages = epkgs: [
@@ -38,7 +33,6 @@ in
 
       emacsWithPackages
 
-      # Markdown
       multimarkdown
 
       # Used in lsp-mode

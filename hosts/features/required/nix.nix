@@ -36,8 +36,7 @@
       ];
       warn-dirty = false;
 
-      # Map registries to channels
-      # Very useful when using legacy commands
+      # Legacy commands read NIX_PATH, not the registry.
       nix-path = lib.mapAttrsToList (key: value: "${key}=${value.to.path}") config.nix.registry;
     };
 
@@ -47,12 +46,10 @@
     gc = {
       automatic = true;
       dates = "weekly";
-      # Delete older generations too
       options = "--delete-older-than 7d";
     };
 
-    # Add each flake input as a registry
-    # To make nix3 commands consistent with the flake
+    # Makes nix3 commands use the flake's pinned inputs.
     registry = lib.mapAttrs (_: value: { flake = value; }) inputs;
   };
 }
