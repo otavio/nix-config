@@ -9,7 +9,7 @@
     ];
   };
 
-  # Workaround fix for nm-online-service from stalling on Wireguard interface.
-  # Refs: https://github.com/NixOS/nixpkgs/issues/180175
+  # NetworkManager manages every link, so systemd-networkd-wait-online has no
+  # link to wait for and stalls boot and switch until it times out.
   systemd.network.wait-online.enable = false;
 }
