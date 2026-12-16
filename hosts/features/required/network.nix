@@ -1,5 +1,4 @@
 {
-  # Avoid using the ISC-DHCP as we need to use systemd anyway; this reduce memory footprint.
   networking = {
     useNetworkd = true;
 
