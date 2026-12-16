@@ -40,7 +40,6 @@
     useDHCP = false;
     networkmanager.enable = true;
   };
-  # Allow root login
   services.openssh.settings.PermitRootLogin = pkgs.lib.mkForce "without-password";
   disko.enableConfig = false;
   environment.systemPackages =

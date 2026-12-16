@@ -250,7 +250,6 @@ in
         ];
       };
 
-      # Plugin marketplace configuration
       extraKnownMarketplaces = {
         ossystems-ai-plugins = {
           source = {
@@ -282,7 +281,6 @@ in
         };
       };
 
-      # Enable plugins from the marketplace
       enabledPlugins = {
         "ossystems-commit@ossystems-ai-plugins" = true;
         "ossystems-refactor-agent-instructions@ossystems-ai-plugins" = false;

@@ -82,7 +82,6 @@ in
                                                nix-shell-indicator kube-ps1-indicator \
                                                percent
 
-        # Base16 Shell
         BASE16_SHELL_PATH="${pkgs.base16-shell}/share/base16-shell"
         [ -n "$PS1" ] && \
             [ -s "$BASE16_SHELL_PATH/profile_helper.sh" ] && \
@@ -98,10 +97,9 @@ in
         typeset -gA ZSH_HIGHLIGHT_STYLES
         export ZSH_HIGHLIGHT_STYLES[comment]=fg=8,bold
 
-        # Use emacs as default editor.
         export ALTERNATE_EDITOR=""
-        export EDITOR="emacs -nw" # $EDITOR opens in terminal
-        export VISUAL="emacs"     # $VISUAL opens in GUI mode
+        export EDITOR="emacs -nw"
+        export VISUAL="emacs"
 
         keys-close() {
             echo Unloading GPG and SSH keys
@@ -130,7 +128,6 @@ in
       '';
 
       shellAliases = {
-        # Use bat in place of cat/less: no paging for cat, always page for less.
         cat = "bat --paging=never";
         less = "bat --paging=always";
 

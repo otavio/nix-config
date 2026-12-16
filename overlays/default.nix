@@ -1,7 +1,6 @@
 { inputs }:
 
 {
-  # Auto-discover custom packages from packages/*.nix
   additions =
     final: _:
     let
