@@ -133,9 +133,9 @@
           ) hosts;
         in
         {
-          # Building the images squashes each host's whole closure, so CI only
-          # builds the installer systems (see garnix.yaml); the images stay
-          # available on demand.
+          # Building the images squashes each host's whole closure, so CI builds
+          # only the installer systems, as checks; the images stay available on
+          # demand.
           packages = lib.mapAttrs' (
             hostname: installer:
             lib.nameValuePair "installer-iso-${hostname}" installer.config.system.build.isoImage
