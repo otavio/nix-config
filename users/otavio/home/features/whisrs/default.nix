@@ -108,7 +108,8 @@ in
     enable = true;
     # nixpkgs still has 0.2.4, without the LLM temperature retry
     # (y0sif/whisrs#293), the stalled-upload retry (#296) and
-    # [llm] reasoning_effort (#297). Go back to pkgs.whisrs when it has 0.3.0.
+    # [llm] reasoning_effort (#297). Go back to pkgs.whisrs when it has 0.3.0
+    # and the patch below is upstream.
     package = pkgs.whisrs.overrideAttrs (old: rec {
       version = "0.3.0";
       src = pkgs.fetchFromGitHub {
@@ -121,6 +122,9 @@ in
         inherit src;
         hash = "sha256-mWsu6zCsLOWY0Gp2SExaHEmVQFptZ3N/snkC1XfjOVk=";
       };
+      patches = (old.patches or [ ]) ++ [
+        ./0001-feat-llm-log-how-long-each-LLM-request-takes.patch
+      ];
     });
     openai.apiKeyFile = "/run/secrets/openai_api_key";
 
