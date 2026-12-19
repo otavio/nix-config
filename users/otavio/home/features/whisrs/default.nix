@@ -151,7 +151,7 @@ in
       audio.upload_format = "opus";
       replacements."yocto project" = "Yocto Project";
       llm = {
-        model = "gpt-6-luna";
+        model = "gpt-6-sol";
         reasoning_effort = "none";
       };
       openai.model = "gpt-transcribe";
