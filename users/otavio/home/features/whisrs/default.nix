@@ -106,29 +106,21 @@ in
 
   services.whisrs = {
     enable = true;
-    # Upstream main for the LLM temperature retry (y0sif/whisrs#293), plus
-    # the stalled-upload retry (#296) and [llm] reasoning_effort (#297). Go
-    # back to pkgs.whisrs when a release carries them.
+    # nixpkgs still has 0.2.4, without the LLM temperature retry
+    # (y0sif/whisrs#293), the stalled-upload retry (#296) and
+    # [llm] reasoning_effort (#297). Go back to pkgs.whisrs when it has 0.3.0.
     package = pkgs.whisrs.overrideAttrs (old: rec {
-      version = "0.2.4-unstable-2026-12-14";
+      version = "0.3.0";
       src = pkgs.fetchFromGitHub {
         owner = "y0sif";
         repo = "whisrs";
-        rev = "5409d0fd519e28cf0838fcd7695e3b419ef2dab3";
-        hash = "sha256-TaH0PQSGmSoRYz3JkFFPkTOz3TJozkmbFgGfe3iXXmY=";
+        tag = "v${version}";
+        hash = "sha256-cWhFF7z78zi7R6RJKygggnzxjyZ+5A/Zu1vNHtMyyM8=";
       };
       cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
         inherit src;
-        hash = "sha256-7U73Tv7j4ikvOE7WoKLFu1JIYPL4D4CyRY6QAjCQycM=";
+        hash = "sha256-mWsu6zCsLOWY0Gp2SExaHEmVQFptZ3N/snkC1XfjOVk=";
       };
-      # Cargo.toml on main still says 0.2.4.
-      doInstallCheck = false;
-      patches = (old.patches or [ ]) ++ [
-        ./0001-refactor-transcription-build-the-cloud-backends-HTTP.patch
-        ./0002-fix-transcription-close-a-stalled-cloud-connection-a.patch
-        ./0003-fix-dictation-send-the-audio-again-once-after-a-brok.patch
-        ./0004-feat-llm-add-llm-reasoning_effort.patch
-      ];
     });
     openai.apiKeyFile = "/run/secrets/openai_api_key";
 
