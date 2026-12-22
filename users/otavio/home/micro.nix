@@ -7,6 +7,7 @@
     ./features/ai-assistants
     ./features/alacritty
     ./features/android
+    ./features/ardia
     ./features/dunst
     ./features/flameshot
     ./features/gpg
