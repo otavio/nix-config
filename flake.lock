@@ -33,26 +33,6 @@
         "type": "github"
       }
     },
-    "ardia": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797967103,
-        "narHash": "sha256-x/FmSTnTMdOx8rUy/5gOq682gEDdGLAAqXkKaWfeouU=",
-        "owner": "ardia-browser",
-        "repo": "ardia",
-        "rev": "0daa98a7302f0b586195d8bc1759dbdd0293a076",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ardia-browser",
-        "repo": "ardia",
-        "type": "github"
-      }
-    },
     "argononed": {
       "flake": false,
       "locked": {
@@ -503,7 +483,6 @@
     },
     "root": {
       "inputs": {
-        "ardia": "ardia",
         "colmena": "colmena",
         "disko": "disko",
         "emacs-overlay": "emacs-overlay",

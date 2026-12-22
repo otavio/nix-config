@@ -40,11 +40,6 @@
       url = "github:numtide/llm-agents.nix";
     };
 
-    ardia = {
-      url = "github:ardia-browser/ardia";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     t3code-nix = {
       url = "github:OSSystems/t3code-nix";
       inputs.nixpkgs.follows = "nixpkgs";
