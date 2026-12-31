@@ -43,6 +43,12 @@ let
     "${dir}/docs".source = "${flake}/docs/ai";
     "${dir}/${indexFile}".source = instructions;
   };
+
+  # Only strings: the profile must not expose the unwrapped ld and as.
+  strings = pkgs.runCommand "strings-${pkgs.binutils-unwrapped.version}" { } ''
+    mkdir -p $out/bin
+    ln -s ${lib.getExe' pkgs.binutils-unwrapped "strings"} $out/bin/strings
+  '';
 in
 {
   imports = [
@@ -53,13 +59,18 @@ in
     ./t3code.nix
   ];
   home = {
-    packages = with pkgs; [
+    packages = [
+      strings
+    ]
+    ++ (with pkgs; [
       fd
       jq
       python3
       ripgrep
       rtk
-    ];
+      unzip
+      xxd
+    ]);
     file =
       mkInstructions {
         dir = ".claude";
