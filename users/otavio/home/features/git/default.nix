@@ -4,11 +4,7 @@
     file = {
       ".gitaliases".source = ./aliases;
     };
-    packages = with pkgs; [
-      git-review
-      git-secret
-      gitRepo
-    ];
+    packages = [ pkgs.gitRepo ];
   };
   programs = {
     gh = {
