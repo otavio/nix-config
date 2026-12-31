@@ -3,7 +3,6 @@
   lib,
   pkgs,
   flake,
-  hostName,
   ...
 }:
 {
@@ -19,8 +18,7 @@
       }
     ];
     extraSpecialArgs = {
-      inherit flake hostName inputs;
-      graphical = true;
+      inherit flake inputs;
     };
   };
 }
