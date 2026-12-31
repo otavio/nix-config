@@ -64,5 +64,4 @@ in
       };
     };
   };
-  services.emacs.package = emacsWithPackages;
 }
