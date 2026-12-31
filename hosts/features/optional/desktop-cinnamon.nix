@@ -11,10 +11,7 @@
     xserver = {
       enable = true;
 
-      displayManager.lightdm.greeters = {
-        slick.enable = true;
-        pantheon.enable = false;
-      };
+      displayManager.lightdm.greeters.slick.enable = true;
     };
     desktopManager.cinnamon.enable = true;
     avahi = {
