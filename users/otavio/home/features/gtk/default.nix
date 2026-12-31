@@ -37,11 +37,19 @@
       package = pkgs.adwaita-icon-theme;
     };
 
-    font.name = "Ubuntu 12";
+    cursorTheme = {
+      name = "capitaine-cursors";
+      package = pkgs.capitaine-cursors;
+    };
+
+    font = {
+      name = "Ubuntu";
+      size = 12;
+      package = pkgs.ubuntu-classic;
+    };
 
     gtk2.extraConfig = ''
       gtk-key-theme-name = "Emacs"
-      gtk-cursor-theme-name = capitaine-cursors
       gtk-application-prefer-dark-theme = true;
 
       binding "vbe-text-entry-bindings" {
@@ -59,7 +67,6 @@
     gtk3 = {
       extraConfig = {
         gtk-key-theme-name = "Emacs";
-        gtk-cursor-theme-name = "capitaine-cursors";
         gtk-application-prefer-dark-theme = true;
       };
 
@@ -119,7 +126,6 @@
 
       extraConfig = {
         gtk-key-theme-name = "Emacs";
-        gtk-cursor-theme-name = "capitaine-cursors";
         gtk-application-prefer-dark-theme = true;
       };
 
