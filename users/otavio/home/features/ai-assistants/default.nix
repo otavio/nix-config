@@ -56,6 +56,7 @@ in
     packages = with pkgs; [
       fd
       jq
+      python3
       ripgrep
       rtk
     ];
