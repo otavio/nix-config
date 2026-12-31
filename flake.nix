@@ -105,8 +105,6 @@
           extraSpecialArgs = {
             inherit inputs;
             flake = self;
-            graphical = false;
-            hostName = "unknown";
           };
           modules = [ ./users/otavio/home/generic.nix ];
         };
