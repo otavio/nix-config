@@ -31,12 +31,8 @@
         hostName = hostname;
       };
 
-      extraModules = [ inputs.colmena.nixosModules.deploymentOptions ];
-
       modules = [
         { nixpkgs.hostPlatform = system; }
-
-        inputs.disko.nixosModules.disko
 
         ./installer
       ];
