@@ -52,11 +52,9 @@
         "sd_mod"
         "rtsx_pci_sdmmc"
       ];
-      kernelModules = [ ];
     };
     kernelParams = [ "systemd.gpt_auto=0" ];
     kernelModules = [ "kvm-intel" ];
-    extraModulePackages = [ ];
     loader = {
       grub = {
         enable = true;

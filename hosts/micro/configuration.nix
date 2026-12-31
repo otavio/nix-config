@@ -79,7 +79,6 @@
         "xhci_pci"
         "usbhid"
       ];
-      kernelModules = [ ];
     };
     kernelModules = [ "kvm-amd" ];
   };

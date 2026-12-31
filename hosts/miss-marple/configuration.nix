@@ -75,7 +75,6 @@
         "xhci_pci"
         "usbhid"
       ];
-      kernelModules = [ ];
     };
     kernelModules = [ "kvm-intel" ];
     resumeDevice = "/dev/disk/by-partlabel/root";
