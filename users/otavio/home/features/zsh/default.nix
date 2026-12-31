@@ -97,7 +97,6 @@ in
         typeset -gA ZSH_HIGHLIGHT_STYLES
         export ZSH_HIGHLIGHT_STYLES[comment]=fg=8,bold
 
-        export ALTERNATE_EDITOR=""
         export EDITOR="emacs -nw"
         export VISUAL="emacs"
 
