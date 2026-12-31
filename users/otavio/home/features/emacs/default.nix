@@ -30,6 +30,7 @@ in
   home = {
     packages = with pkgs; [
       emacs-all-the-icons-fonts
+      jetbrains-mono
 
       emacsWithPackages
 
