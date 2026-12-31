@@ -37,7 +37,6 @@
   - [[#improve-rectangle-selections-using-cua-base][Improve rectangle selections using cua-base]]
   - [[#move-textregion-updown][Move text/region up/down]]
   - [[#automatically-clean-whitespace][Automatically clean whitespace]]
-  - [[#use-parinfer-for-lispy-languages][Use Parinfer for Lispy languages]]
   - [[#origamiel-for-folding][Origami.el for Folding]]
   - [[#set-margins-for-modes][Set Margins for Modes]]
   - [[#smarter-navigation-to-the-beginning-of-a-line][Smarter navigation to the beginning of a line]]
@@ -636,26 +635,6 @@ Default to an indentation size of 4 spaces since it's the norm for pretty much e
 
 #+end_src
 
-** Use Parinfer for Lispy languages
-
-#+begin_src emacs-lisp
-
-  (use-package parinfer
-    :disabled
-    :hook ((clojure-mode . parinfer-mode)
-           (emacs-lisp-mode . parinfer-mode)
-           (common-lisp-mode . parinfer-mode)
-           (scheme-mode . parinfer-mode)
-           (lisp-mode . parinfer-mode))
-    :config
-    (setq parinfer-extensions
-          '(defaults       ; should be included.
-             pretty-parens  ; different paren styles for different modes.
-             smart-tab      ; C-b & C-f jump positions and smart shift with tab & S-tab.
-             smart-yank)))  ; Yank behavior depend on mode.
-
-#+end_src
-
 ** Origami.el for Folding
 
 #+begin_src emacs-lisp
@@ -668,10 +647,6 @@ Default to an indentation size of 4 spaces since it's the norm for pretty much e
 ** Set Margins for Modes
 
 #+begin_src emacs-lisp
-
-  ;; (defun os/center-buffer-with-margins ()
-  ;;   (let ((margin-size (/ (- (frame-width) 80) 3)))
-  ;;     (set-window-margins nil margin-size margin-size)))
 
   (defun os/org-mode-visual-fill ()
     (setq visual-fill-column-width 110
@@ -899,12 +874,6 @@ Marginalia provides helpful annotations for various types of minibuffer completi
 
   (use-package embark-consult
     :after embark)
-
-  ;; (use-package embark-consult
-  ;;   :after (embark consult)
-  ;;   :demand t
-  ;;   :hook
-  ;;   (embark-collect-mode . embark-consult-preview-minor-mode))
 
 #+end_src
 
@@ -1474,9 +1443,6 @@ Interactive Emacs functions that create URLs for files and commits in GitHub/Bit
   (add-hook 'emacs-lisp-mode-hook #'flycheck-mode)
 
   (use-package helpful
-    :custom
-    (counsel-describe-function-function #'helpful-callable)
-    (counsel-describe-variable-function #'helpful-variable)
     :bind
     ([remap describe-function] . helpful-function)
     ([remap describe-symbol] . helpful-symbol)
@@ -1667,12 +1633,6 @@ Configure TypeScript and JavaScript language modes
     ;; Set up proper indentation in JavaScript and JSON files
     (add-hook 'js2-mode-hook #'os/set-js-indentation)
     (add-hook 'json-mode-hook #'os/set-js-indentation))
-
-  ;; (use-package prettier-js
-  ;;   :hook ((js2-mode . prettier-js-mode)
-  ;;          (typescript-mode . prettier-js-mode))
-  ;;   :config
-  ;;   (setq prettier-js-show-errors nil))
 
 #+end_src
 
