@@ -30,7 +30,7 @@
           email = "otavio@ossystems.tech";
         };
 
-        aliases =
+        alias =
           let
             git = "git";
           in
@@ -39,8 +39,8 @@
             wlog = "log --color-words";
             wdiff = "diff --color-words";
             wshow = "show --color-words";
-            signoff-rebase = "!GIT_SEQUENCE_EDITOR='sed -i -re s/^pick/e/' sh -c '${git} rebase -i $1 && while ${git} rebase --continue; do ${git} commit --amend --signoff --no-edit; done' -";
-            prune-merged-branches = "!${git} branch --merged $1 | grep -v \"^\* $1 \" | xargs -n 1 -r git branch -d";
+            signoff-rebase = "rebase --signoff";
+            prune-merged-branches = "!f() { ${git} for-each-ref --merged=\"$1\" --format='%(refname:short)' refs/heads | grep -vxF -e \"$1\" -e \"$(${git} branch --show-current)\" | xargs -n 1 -r ${git} branch -d; }; f";
             prune-local-branches = "!${git} branch -vv | grep ': gone]' | grep -v '\\*' | awk '{ print $1; }' | xargs -r ${git} branch -d";
           };
 
