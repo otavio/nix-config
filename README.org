@@ -8,8 +8,6 @@
 - [[#installing-nixos-on-a-newexisting-device][Installing NixOS on a new/existing device]]
 - [[#installation-inside-an-existing-linux-system][Installation inside an existing Linux system]]
 :END:
-  :CUSTOM_ID: configuration-repository
-  :END:
 
 * Installing NixOS on a new/existing device
 
@@ -27,11 +25,10 @@ Once booted, the system can be installed running the script ~install-system~.
 
 * Installation inside an existing Linux system
 
-For Debian-based systems we need to have =curl=, =rsync=, =zsh=, =xz-utils= and =git-core=
-before proceeding. Use:
+For Debian-based systems we need to have =curl=, =git= and =zsh= before proceeding. Use:
 
 #+begin_src sh
-  sudo apt install -y curl git-core
+  sudo apt install -y curl git zsh
 #+end_src
 
 The user must use =zsh= as shell so do it using:
@@ -53,8 +50,9 @@ Finally, clone this repository as:
   git clone https://github.com/otavio/nix-config.git ~/src/nix-config
 #+end_src
 
-Add the required channels to the environment, using:
+Apply the home configuration. The dev shell supplies =home-manager=:
 
 #+begin_src sh
-  home-manager switch --flake '.#otavio@generic-x86'
+  cd ~/src/nix-config
+  nix develop --command home-manager switch --flake '.#otavio@generic-x86'
 #+end_src
