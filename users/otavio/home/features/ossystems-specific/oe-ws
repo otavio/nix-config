@@ -144,6 +144,9 @@ start_workspace() {
         return 0
     fi
 
+    # Claude reads project settings only from its start directory, and a resumed
+    # session can start at the checkout root instead of sources/.
+    ensure_claude_settings "$project_home"
     ensure_claude_settings "$project_home/sources"
     ensure_envrc "$project_home"
 
