@@ -20,9 +20,24 @@ let
     features = {
       hooks = true;
       apps = false;
-      plugins = false;
+      plugins = true;
       remote_plugin = false;
     };
+    # Codex does not install what is configured here. On a new host, run once:
+    #   codex plugin marketplace upgrade ossystems-ai-plugins
+    #   codex plugin add ossystems-embedded@ossystems-ai-plugins
+    marketplaces.ossystems-ai-plugins = {
+      source_type = "git";
+      source = "https://github.com/OSSystems/ai-plugins.git";
+    };
+    plugins."ossystems-embedded@ossystems-ai-plugins".enabled = true;
+    # Duplicates the commit skill in ~/.codex/skills.
+    skills.config = [
+      {
+        name = "ossystems-embedded:commit";
+        enabled = false;
+      }
+    ];
     shell_environment_policy = {
       set = credentialGuard.mkAgentEnv "codex";
       exclude = [
