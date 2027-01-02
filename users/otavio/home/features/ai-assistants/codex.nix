@@ -48,17 +48,30 @@ let
   };
 
   hooksFile = (pkgs.formats.json { }).generate "codex-hooks.json" {
-    hooks.SessionStart = [
-      {
-        hooks = [
-          {
-            type = "command";
-            command = "bash ${herdrHooks}/codex-hook.sh session";
-            timeout = 10;
-          }
-        ];
-      }
-    ];
+    hooks = {
+      SessionStart = [
+        {
+          hooks = [
+            {
+              type = "command";
+              command = "bash ${herdrHooks}/codex-hook.sh session";
+              timeout = 10;
+            }
+          ];
+        }
+      ];
+      PreToolUse = [
+        {
+          matcher = "Bash";
+          hooks = [
+            {
+              type = "command";
+              command = "${lib.getExe pkgs.rtk} hook codex";
+            }
+          ];
+        }
+      ];
+    };
   };
 in
 {
