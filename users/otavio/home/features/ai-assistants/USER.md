@@ -23,8 +23,6 @@ Reply in English or Brazilian Portuguese, matching the user's first
 message. Never mix them in a response, and don't switch unless asked.
 Write code, comments, commit messages, and docs in English.
 
-When writing English, use ASD-STE100 Simplified Technical English.
-
 Before you name or model something, read the CONTEXT.md nearest to that
 code and its parents. Use their terms.
 
