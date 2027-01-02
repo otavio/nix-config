@@ -4,9 +4,9 @@
 
 Nixpkgs's `CONTRIBUTING.md` "Automation/AI policy" requires non-trivial
 AI-assisted commits to carry an `Assisted-by:` Git trailer with at least the
-tool name and primary model name + version, e.g.:
+tool name and primary model name + version. Fill in the ones you are running as:
 
-    Assisted-by: Claude Code (claude-opus-4-7)
+    Assisted-by: <tool name> (<model name and version>)
 
 Do **not** use `Co-authored-by:` for AI tooling — the policy treats that as a
 violation. Exemptions: deterministic tools (formatters, IDEs, plain
