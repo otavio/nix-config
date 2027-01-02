@@ -27,8 +27,8 @@ let
     '';
   };
 
-  # opencode reads AGENTS.md by itself, but it does not follow the @-reference
-  # the other agents expand, so the document is named here instead.
+  # Names USER.md alone, not the concatenated document the other agents get:
+  # that one includes the RTK awareness text, which opencode does not need.
   settings = {
     "$schema" = "https://opencode.ai/config.json";
     instructions = [ "${configDir}/USER.md" ];
