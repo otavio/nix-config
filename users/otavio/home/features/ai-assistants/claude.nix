@@ -195,26 +195,56 @@ in
           "Read(**/*.key)"
           "Read(**/id_rsa)"
           "Read(**/id_ed25519)"
+          "Read(~/.ssh/*.pem)"
+          "Read(~/.ssh/id_rsa)"
+          "Read(~/.ssh/id_ed25519)"
+          "Read(//run/secrets/**)"
+          "Read(//run/secrets.d/**)"
           "Edit(**/*.pem)"
           "Edit(**/*.key)"
           "Edit(**/id_rsa)"
           "Edit(**/id_ed25519)"
         ];
       };
-      # Entries are Bash permission rules, so a bare "gh" matches only "gh"
-      # without arguments. Matching runs after the RTK hook rewrite.
-      sandbox.excludedCommands =
-        lib.concatMap
-          (c: [
-            c
-            "rtk ${c}"
-          ])
-          [
-            "codex *"
-            "gh *"
-            "git push *"
-            "git -C * push *"
+      sandbox = {
+        enabled = true;
+        # nix reaches its daemon over a Unix socket, and seccomp cannot filter
+        # by path, so the sockets that run commands outside are hidden instead.
+        network.allowAllUnixSockets = true;
+        filesystem = {
+          allowWrite = [
+            "~/.cache"
+            "~/.local/share/rtk"
           ];
+          denyRead = [
+            "/run/docker.sock"
+            "/run/user/1000/bus"
+            "/run/user/1000/docker.sock"
+            "/run/user/1000/systemd"
+          ];
+        };
+        # Entries are Bash permission rules, so a bare "gh" matches only "gh"
+        # without arguments. Matching runs after the RTK hook rewrite.
+        #
+        # The sandbox puts device nodes over .gitmodules, .envrc and other
+        # dotfiles, which breaks git add and the evaluation of a local flake.
+        excludedCommands =
+          lib.concatMap
+            (c: [
+              c
+              "rtk ${c}"
+            ])
+            [
+              "codex *"
+              "gh *"
+              "git *"
+              "nix build *"
+              "nix develop *"
+              "nix eval *"
+              "nix flake *"
+              "nix fmt *"
+            ];
+      };
       statusLine = {
         type = "command";
         command = "${pkgs.lib.getExe statuslineScript}";
